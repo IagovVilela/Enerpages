@@ -513,6 +513,40 @@ export function HeroDock({ dock = "none", href = "#contato" }: { dock?: (typeof 
   );
 }
 
+/** Link leaf for server block renders — keeps WhatsApp resolve + editor click guard without forcing the parent into a client module. */
+export function ActionAnchor({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const page = usePage();
+  const resolved = resolveActionHref(href, {
+    phone: page.settings.whatsapp.phone,
+    message: page.settings.whatsapp.message,
+  });
+  const external = isExternalHref(resolved);
+  return (
+    <a
+      className={className}
+      href={resolved}
+      target={external && !page.editing ? "_blank" : undefined}
+      rel={external && !page.editing ? "noreferrer" : undefined}
+      onClick={(event) => {
+        if (page.editing) {
+          // No editor, não navega — só seleciona o bloco no Puck.
+          event.preventDefault();
+        }
+      }}
+    >
+      {children}
+    </a>
+  );
+}
+
 export function ThemeLink({
   href,
   children,
