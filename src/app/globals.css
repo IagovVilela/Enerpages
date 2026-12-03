@@ -38,10 +38,19 @@ body:has(.landing) {
   box-shadow: var(--shadow);
 }
 
-/* Garante recorte estável mesmo com fotos em proporções diferentes. */
+/* O recorte em cover precisa ignorar o max-width global das imagens.
+   Em contain, a folga de 72% vence esse reset e cabe logo, retrato ou foto deitada. */
 .media-frame img,
 .media-frame video {
   max-width: none;
+}
+
+.media-frame img.object-contain,
+.media-frame video.object-contain {
+  width: auto;
+  height: auto;
+  max-width: 72%;
+  max-height: 72%;
 }
 
 .media-placeholder {

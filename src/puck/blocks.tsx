@@ -298,7 +298,7 @@ export function Hero(props: PropsOf<"Hero">) {
           image={props.image}
           blockId={id}
           path="image"
-          fit="cover"
+          fit="contain"
           aspect="wide"
           className={cn("!min-h-0", photoClass)}
         />
@@ -443,12 +443,12 @@ export function About(props: PropsOf<"About">) {
           <p className="mt-6 max-w-prose text-lg leading-8">{props.body}</p>
           {points.length ? <div className="mt-8 grid gap-6">{points}</div> : null}
         </div>
-        <Media image={props.image} blockId={id} path="image" fit="cover" aspect="wide" className="!min-h-0" />
+        <Media image={props.image} blockId={id} path="image" fit="contain" aspect="wide" className="!min-h-0" />
       </div>
     ),
     overlap: (
       <div className="grid gap-6 md:grid-cols-[0.8fr_1.2fr]">
-        <Media image={props.image} blockId={id} path="image" fit="cover" aspect="photo" className="!min-h-0" />
+        <Media image={props.image} blockId={id} path="image" fit="contain" aspect="photo" className="!min-h-0" />
         <div className="bg-[var(--color-muted)] p-8 md:-ml-16 md:mt-16">
           <h2 className="font-display text-5xl leading-none">{props.title}</h2>
           <p className="mt-4 leading-7">{props.body}</p>
@@ -462,7 +462,7 @@ export function About(props: PropsOf<"About">) {
           <h2 className="mt-4 font-display text-[clamp(2.5rem,6.5cqw,5.25rem)] leading-[0.9] text-balance">{props.title}</h2>
           <p className="mt-8 max-w-2xl text-xl leading-9">{props.body}</p>
         </div>
-        <Media image={props.image} blockId={id} path="image" fit="cover" aspect="wide" className="!min-h-0" />
+        <Media image={props.image} blockId={id} path="image" fit="contain" aspect="wide" className="!min-h-0" />
       </div>
     ),
     sidebar: (
@@ -473,13 +473,13 @@ export function About(props: PropsOf<"About">) {
           <p className="mt-4 max-w-prose leading-7">{props.body}</p>
           {points.length ? <div className="mt-8 grid gap-4 md:grid-cols-3">{points}</div> : null}
         </div>
-        <Media image={props.image} blockId={id} path="image" fit="cover" aspect="photo" className="!min-h-0" />
+        <Media image={props.image} blockId={id} path="image" fit="contain" aspect="photo" className="!min-h-0" />
       </div>
     ),
     sticky: (
       <div className="grid items-start gap-10 lg:grid-cols-2">
         <div className="about-sticky">
-          <Media image={props.image} blockId={id} path="image" fit="cover" aspect="photo" className="!min-h-0" />
+          <Media image={props.image} blockId={id} path="image" fit="contain" aspect="photo" className="!min-h-0" />
         </div>
         <div>
           <p className="text-xs uppercase tracking-[0.18em]">{props.eyebrow}</p>
@@ -568,7 +568,7 @@ export function Testimonials(props: PropsOf<"Testimonials">) {
   const id = readId(props);
   const card = (item: PropsOf<"Testimonials">["items"][number], index: number) => (
     <blockquote key={`testimonial-${index}`} className="border border-dashed border-[var(--color-border)] bg-[var(--color-muted)] p-6">
-      <Media image={item.image} blockId={id} path={`items[${index}].image`} className="mb-4 min-h-32" />
+      <Media image={item.image} blockId={id} path={`items[${index}].image`} fit="contain" aspect="square" className="mb-4 !min-h-0" />
       <p className="text-lg leading-8">“{asText(item.quote)}”</p>
       <footer className="mt-4 text-xs uppercase tracking-[0.16em]">{asText(item.name)} · {asText(item.role)}</footer>
       <EditorNote>Placeholder: substitua por um depoimento real.</EditorNote>
@@ -576,7 +576,7 @@ export function Testimonials(props: PropsOf<"Testimonials">) {
   );
   const body = {
     quotes: <div className="grid gap-4 md:grid-cols-2">{props.items.map(card)}</div>,
-    large: <div className="max-w-4xl">{props.items[0] ? <><Media image={props.items[0].image} blockId={id} path="items[0].image" className="mb-6 min-h-40" /><blockquote className="font-display text-4xl leading-tight md:text-6xl">“{props.items[0].quote}”</blockquote></> : null}</div>,
+    large: <div className="max-w-4xl">{props.items[0] ? <><Media image={props.items[0].image} blockId={id} path="items[0].image" fit="contain" aspect="square" className="mb-6 !min-h-0" /><blockquote className="font-display text-4xl leading-tight md:text-6xl">“{props.items[0].quote}”</blockquote></> : null}</div>,
     cards: <div className="grid gap-4 md:grid-cols-3">{props.items.map(card)}</div>,
     single: <div className="max-w-2xl">{props.items[0] ? card(props.items[0], 0) : null}</div>,
   }[props.variant];
@@ -701,7 +701,7 @@ export function Team(props: PropsOf<"Team">) {
   const id = readId(props);
   const people = props.people.map((person, index) => (
     <article key={`person-${index}`}>
-      <Media image={person.image} blockId={id} path={`people[${index}].image`} className="min-h-64" />
+      <Media image={person.image} blockId={id} path={`people[${index}].image`} fit="contain" aspect="square" className="!min-h-0" />
       <h3 className="mt-3 font-display text-3xl">{asText(person.title)}</h3>
       <p className="text-xs uppercase tracking-[0.14em]">{asText(person.role)}</p>
       <p className="mt-2 text-sm">{asText(person.description)}</p>
@@ -713,7 +713,7 @@ export function Team(props: PropsOf<"Team">) {
       <div className="divide-y divide-[var(--color-border)]">
         {props.people.map((person, index) => (
           <article key={`person-${index}`} className="grid items-center gap-4 py-4 md:grid-cols-[8rem_1fr]">
-            <Media image={person.image} blockId={id} path={`people[${index}].image`} className="min-h-24" />
+            <Media image={person.image} blockId={id} path={`people[${index}].image`} fit="contain" aspect="square" className="!min-h-0" />
             <div>
               <h3 className="text-2xl">{asText(person.title)}</h3>
               <p className="text-sm">{asText(person.role)}</p>
@@ -726,7 +726,7 @@ export function Team(props: PropsOf<"Team">) {
       <div className="grid gap-6 md:grid-cols-2">
         {props.people.map((person, index) => (
           <article key={`person-${index}`} className={index % 2 ? "md:mt-16" : ""}>
-            <Media image={person.image} blockId={id} path={`people[${index}].image`} className="min-h-72" />
+            <Media image={person.image} blockId={id} path={`people[${index}].image`} fit="contain" aspect="square" className="!min-h-0" />
             <h3 className="mt-3 font-display text-4xl">{asText(person.title)}</h3>
           </article>
         ))}

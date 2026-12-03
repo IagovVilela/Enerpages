@@ -82,7 +82,7 @@ export function CatalogBoard({
   const filtering = catalogQueryActive(filter.query);
   const cards = visible.map(({ item, index }) => (
     <article key={`catalog-${index}`} data-catalog-item={asText(item.title)} className="group">
-      <Media image={item.image} blockId={blockId} path={`items[${index}].image`} className="min-h-64 transition-transform duration-300 group-hover:-rotate-1" />
+      <Media image={item.image} blockId={blockId} path={`items[${index}].image`} fit="contain" aspect="square" className="!min-h-0" />
       <div className="mt-3 flex items-baseline justify-between gap-3">
         <h3 className="font-display text-2xl">{asText(item.title)}</h3>
         <span>{asText(item.price)}</span>
@@ -107,7 +107,7 @@ export function CatalogBoard({
                 data-catalog-item={asText(item.title)}
                 className={cn("grid items-center gap-6 md:grid-cols-2", index % 2 === 1 && "md:[&>*:first-child]:order-2")}
               >
-                <Media image={item.image} blockId={blockId} path={`items[${index}].image`} className="min-h-80" />
+                <Media image={item.image} blockId={blockId} path={`items[${index}].image`} fit="contain" aspect="square" className="!min-h-0" />
                 <div>
                   <p className="text-xs uppercase tracking-[0.16em]">{asText(item.price)}</p>
                   <h3 className="mt-2 font-display text-5xl">{asText(item.title)}</h3>
@@ -122,7 +122,7 @@ export function CatalogBoard({
           <div className="divide-y divide-[var(--color-border)]">
             {visible.map(({ item, index }) => (
               <article key={`catalog-${index}`} data-catalog-item={asText(item.title)} className="grid items-center gap-4 py-4 md:grid-cols-[8rem_1fr_auto]">
-                <Media image={item.image} blockId={blockId} path={`items[${index}].image`} className="min-h-24" />
+                <Media image={item.image} blockId={blockId} path={`items[${index}].image`} fit="contain" aspect="square" className="!min-h-0" />
                 <div>
                   <h3 className="font-display text-2xl">{asText(item.title)}</h3>
                   <FacetLine item={item} />
@@ -137,7 +137,7 @@ export function CatalogBoard({
           <div className="columns-1 gap-4 md:columns-3">
             {visible.map(({ item, index }) => (
               <article key={`catalog-${index}`} data-catalog-item={asText(item.title)} className="mb-4 break-inside-avoid">
-                <Media image={item.image} blockId={blockId} path={`items[${index}].image`} className="min-h-40" />
+                <Media image={item.image} blockId={blockId} path={`items[${index}].image`} fit="contain" aspect="square" className="!min-h-0" />
                 <h3 className="mt-2 font-display text-2xl">{asText(item.title)}</h3>
                 <FacetLine item={item} />
               </article>

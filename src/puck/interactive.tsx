@@ -43,7 +43,7 @@ export function GalleryBoard({ variant, images, blockId = "" }: { variant: Props
                 variant === "track" && "w-[72%] shrink-0 snap-start md:w-[42%]",
               )}
             >
-              <Media image={image.image} blockId={blockId} path={`images[${index}].image`} className={cn("min-h-40", (variant === "feature" || variant === "track") && "min-h-72")} />
+              <Media image={image.image} blockId={blockId} path={`images[${index}].image`} fit="contain" aspect="square" className="!min-h-0" />
               <figcaption className="mt-2 text-xs uppercase tracking-[0.14em]">{image.caption}</figcaption>
             </motion.figure>
           ))}
@@ -136,8 +136,8 @@ export function BeforeAfterBoard(props: Pick<PropsOf<"BeforeAfter">, "variant" |
   const [value, setValue] = useState(50);
   const pair = (
     <div className="grid gap-4 md:grid-cols-2">
-      <figure><Media image={props.before} blockId={props.blockId} path="before" className="min-h-72" /><figcaption className="mt-2 text-xs uppercase tracking-[0.14em]">{props.beforeLabel}</figcaption></figure>
-      <figure><Media image={props.after} blockId={props.blockId} path="after" className="min-h-72" /><figcaption className="mt-2 text-xs uppercase tracking-[0.14em]">{props.afterLabel}</figcaption></figure>
+      <figure><Media image={props.before} blockId={props.blockId} path="before" fit="contain" aspect="square" className="!min-h-0" /><figcaption className="mt-2 text-xs uppercase tracking-[0.14em]">{props.beforeLabel}</figcaption></figure>
+      <figure><Media image={props.after} blockId={props.blockId} path="after" fit="contain" aspect="square" className="!min-h-0" /><figcaption className="mt-2 text-xs uppercase tracking-[0.14em]">{props.afterLabel}</figcaption></figure>
     </div>
   );
   const slider = (

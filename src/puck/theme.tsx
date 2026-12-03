@@ -328,12 +328,14 @@ export function Media({
   kenburns?: boolean;
 }) {
   const page = usePage();
-  const objectFit = fit === "contain" ? "object-contain" : "object-cover";
-  const crop = {
-    objectPosition: `${posX}% ${posY}%`,
-    transform: zoom > 1 && fit === "cover" ? `scale(${zoom})` : undefined,
-    transformOrigin: `${posX}% ${posY}%`,
-  } as CSSProperties;
+  const crop =
+    fit === "cover"
+      ? ({
+          objectPosition: `${posX}% ${posY}%`,
+          transform: zoom > 1 ? `scale(${zoom})` : undefined,
+          transformOrigin: `${posX}% ${posY}%`,
+        } as CSSProperties)
+      : undefined;
   const empty = !image?.src || image.placeholder;
   const aspectClass = MEDIA_ASPECT[aspect];
   const shell = cn(
@@ -343,10 +345,15 @@ export function Media({
   );
   const surface = cn(
     "media-frame absolute inset-0 overflow-hidden",
-    fit === "contain" ? "bg-[var(--color-muted)]/40" : "bg-[var(--color-muted)]/20",
+    fit === "contain" ? "bg-[var(--color-muted)]" : "bg-[var(--color-muted)]/20",
     kenburns && !page.editing && "hero-kenburns",
   );
-  const mediaClass = cn("absolute inset-0 h-full w-full", objectFit);
+  // Contain centraliza a imagem inteira dentro do quadro, com folga para o
+  // recorte orgânico não cortar logo, retrato ou foto deitada.
+  const mediaClass =
+    fit === "contain"
+      ? "absolute left-1/2 top-1/2 max-h-[72%] max-w-[72%] -translate-x-1/2 -translate-y-1/2 object-contain"
+      : "absolute inset-0 h-full w-full object-cover";
   const frame = empty ? (
     <div className={cn(surface, "media-placeholder grid place-items-end p-4 md:p-5")}>
       <span className="pointer-events-none text-[0.65rem] uppercase tracking-[0.18em] text-[var(--color-foreground)]/45">
