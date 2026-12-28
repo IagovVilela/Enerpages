@@ -100,10 +100,10 @@ export const PAGE_TEMPLATE_META: PageTemplateMeta[] = [
   {
     id: "classic",
     label: "Clássico",
-    tagline: "Layout tradicional com serviços, sobre e contato.",
+    tagline: "Layout tradicional com sobre, processo, FAQ opcional e contato.",
     vibe: "Negócio local",
     swatch: "#d4a574",
-    layoutHint: "Hero · Serviços · Sobre · Contato",
+    layoutHint: "Hero · Sobre · Processo · FAQ · Contato",
   },
   {
     id: "studio",
@@ -226,6 +226,8 @@ function briefingFor(clientName: string, segment: Briefing["segment"]): Briefing
     slug: "",
     address: "",
     whatsapp: "",
+    hours: "",
+    faqs: [],
     templateId: "",
     headline: "",
     tagline: "",

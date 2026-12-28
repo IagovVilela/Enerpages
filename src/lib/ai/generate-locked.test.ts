@@ -15,6 +15,8 @@ const briefing: Briefing = {
   slug: "casa-norte",
   address: "",
   whatsapp: "",
+  hours: "",
+  faqs: [],
   templateId: "",
   headline: "",
   tagline: "",

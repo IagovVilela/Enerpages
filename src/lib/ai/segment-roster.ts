@@ -251,8 +251,9 @@ export const STYLE_PATCHES: Partial<Record<PageTemplateId, Partial<TemplateStyle
     motion: "slide-up",
     heroVariant: "split",
     navbarVariant: "centered",
-    blocks: nav(["Hero", "About", "Team", "Process", "Contact"]),
-    blockVariants: { About: "sticky", Team: "list", Process: "steps", Contact: "stacked" },
+    // Faq opcional: itens vêm do briefing; se vazios, o bloco não renderiza no site.
+    blocks: nav(["Hero", "About", "Team", "Process", "Faq", "Contact"]),
+    blockVariants: { About: "sticky", Team: "list", Process: "steps", Faq: "accordion", Contact: "stacked" },
     radius: "sm",
     shadow: "soft",
     spacing: "comfortable",

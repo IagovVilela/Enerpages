@@ -291,6 +291,28 @@ export function IntakeWizard({ token, initial, locked, lockMessage }: Props) {
             <Field label="Endereço / área de atendimento">
               <textarea className="min-h-20 border px-3 py-2" value={data.address} onChange={(e) => patch("address", e.target.value)} />
             </Field>
+            <Field label="Horário de funcionamento">
+              <input
+                className="border px-3 py-2"
+                value={data.hours}
+                onChange={(e) => patch("hours", e.target.value)}
+                placeholder="Seg–Sex 9h–18h · Sáb 9h–13h"
+              />
+              <p className="mt-1 text-[11px] text-neutral-500">
+                Uma única fonte: aparece no topo, no mapa e no rodapé da página gerada.
+              </p>
+            </Field>
+            <Field label="Perguntas frequentes (opcional, 3–5)">
+              <textarea
+                className="min-h-28 border px-3 py-2"
+                value={data.faqsText}
+                onChange={(e) => patch("faqsText", e.target.value)}
+                placeholder={"Como agendar? :: Pelo WhatsApp desta página.\nO que levar? :: Documento com foto."}
+              />
+              <p className="mt-1 text-[11px] text-neutral-500">
+                Uma pergunta por linha no formato Pergunta :: Resposta. Se vazio, o bloco de FAQ não aparece.
+              </p>
+            </Field>
           </>
         ) : null}
 

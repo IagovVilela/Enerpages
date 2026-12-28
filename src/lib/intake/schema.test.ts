@@ -57,4 +57,18 @@ describe("intake defaults e tema do modelo", () => {
     expect(next.root.props.theme.colors.primary.toLowerCase()).toBe("#112233");
     expect(next.root.props.theme.bgArt).toBe("dots");
   });
+
+  it("aplica horário e canal oficial a partir do intake", () => {
+    const base = buildPageTemplate("classic", "Dom Corte", "barbearia");
+    const next = applyIntakeToDocument(base, {
+      ...emptyIntake({ segment: "barbearia", clientName: "Dom Corte", templateId: "classic" }),
+      clientName: "Dom Corte",
+      goal: "agendar",
+      whatsapp: "11988887777",
+      hours: "Seg–Sáb 10h–20h",
+    });
+    expect(next.root.props.hours).toBe("Seg–Sáb 10h–20h");
+    expect(next.root.props.officialContact.value).toBe("11988887777");
+    expect(next.root.props.whatsapp.phone).toBe("11988887777");
+  });
 });

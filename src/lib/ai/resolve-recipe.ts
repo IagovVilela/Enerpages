@@ -1,5 +1,6 @@
 import type { TemplateStyle } from "@/lib/ai/template-styles";
 import { ARCHETYPES } from "@/lib/ai/archetypes";
+import { normalizeFaqs } from "@/puck/business-info";
 import type { BlockType, Briefing } from "@/puck/schema";
 
 const MEDIA_HEAVY = new Set<BlockType>(["Gallery", "Video", "BeforeAfter"]);
@@ -101,6 +102,17 @@ export function resolveRecipe(input: {
     Boolean(briefing.whatsapp?.trim()) ||
     Boolean(template.blocks?.includes("WhatsApp")) ||
     (!template.blocks && archetype.blocks.includes("WhatsApp"));
+  const hasBriefingFaqs = normalizeFaqs(briefing.faqs).length > 0;
+
+  // FAQ opcional: entra na receita quando o briefing traz perguntas reais
+  // ou quando o template já prevê o bloco (itens vazios ficam ocultos no render).
+  if (hasBriefingFaqs && !body.includes("Faq")) {
+    body = body.includes("Contact")
+      ? insertBefore(body, "Contact", "Faq")
+      : body.includes("Cta")
+        ? insertBefore(body, "Cta", "Faq")
+        : [...body, "Faq"];
+  }
 
   const needsFallbackCta =
     !template.blocks &&

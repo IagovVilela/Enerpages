@@ -14,6 +14,8 @@ const blank = {
   slug: "",
   address: "",
   whatsapp: "",
+  hours: "",
+  faqs: [] as Array<{ question: string; answer: string }>,
   templateId: "",
   headline: "",
   tagline: "",
