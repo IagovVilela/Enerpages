@@ -4,7 +4,8 @@ import { CatalogBoard } from "@/puck/catalog-board";
 import { Counter, MotionPreset, SplitText } from "@/puck/motion";
 import { layoutInnerClass, layoutSectionClass, layoutSectionStyle } from "@/puck/layout";
 import type { Animation, Layout, PropsOf } from "@/puck/schema";
-import { EditorNote, HeroDock, MapEmpty, Media, ThemeLink } from "@/puck/theme";
+import { normalizeFaqs } from "@/puck/business-info";
+import { BusinessMeta, EditorNote, HeroDock, MapEmpty, Media, ThemeLink } from "@/puck/theme";
 import { visibilityClass } from "@/puck/visibility";
 import { cn } from "@/lib/cn";
 import { toMapEmbedSrc } from "@/lib/map-embed";
@@ -128,48 +129,62 @@ export function Navbar(props: PropsOf<"Navbar">) {
   const mark = (textClass: string, imgClass: string) => (
     <BrandLogo logo={props.logo} logoImage={props.logoImage} className={textClass} imgClassName={imgClass} />
   );
+  const meta = <BusinessMeta className="text-[0.65rem] uppercase tracking-[0.14em] text-[var(--color-foreground)]/70" />;
   const body = {
     bar: (
-      <div className="flex items-center justify-between gap-6">
-        {mark("font-display text-2xl", "h-9 max-w-[12rem]")}
-        {links}
-        {props.cta.label ? <ThemeLink href={props.cta.href}>{props.cta.label}</ThemeLink> : null}
+      <div className="grid gap-3">
+        <div className="flex items-center justify-between gap-6">
+          {mark("font-display text-2xl", "h-9 max-w-[12rem]")}
+          {links}
+          {props.cta.label ? <ThemeLink href={props.cta.href}>{props.cta.label}</ThemeLink> : null}
+        </div>
+        {meta}
       </div>
     ),
     centered: (
       <div className="grid justify-items-center gap-4 text-center">
         {mark("font-display text-4xl", "h-12 max-w-[16rem]")}
         {links}
+        {meta}
       </div>
     ),
     split: (
-      <div className="grid items-end gap-6 md:grid-cols-[1fr_auto_1fr]">
-        {mark("font-display text-3xl", "h-10 max-w-[14rem]")}
-        {links}
-        <div className="md:justify-self-end">
-          {props.cta.label ? <ThemeLink href={props.cta.href}>{props.cta.label}</ThemeLink> : null}
+      <div className="grid gap-3">
+        <div className="grid items-end gap-6 md:grid-cols-[1fr_auto_1fr]">
+          {mark("font-display text-3xl", "h-10 max-w-[14rem]")}
+          {links}
+          <div className="md:justify-self-end">
+            {props.cta.label ? <ThemeLink href={props.cta.href}>{props.cta.label}</ThemeLink> : null}
+          </div>
         </div>
+        {meta}
       </div>
     ),
     minimal: (
-      <div className="flex items-baseline justify-between border-b border-[var(--color-border)] pb-4">
-        {props.logoImage ? (
-          mark("", "h-7 max-w-[10rem]")
-        ) : (
-          <span className="text-xs uppercase tracking-[0.22em]">{asText(props.logo)}</span>
-        )}
-        {props.cta.label ? <a href={props.cta.href}>{props.cta.label}</a> : null}
+      <div className="grid gap-2 border-b border-[var(--color-border)] pb-4">
+        <div className="flex items-baseline justify-between">
+          {props.logoImage ? (
+            mark("", "h-7 max-w-[10rem]")
+          ) : (
+            <span className="text-xs uppercase tracking-[0.22em]">{asText(props.logo)}</span>
+          )}
+          {props.cta.label ? <a href={props.cta.href}>{props.cta.label}</a> : null}
+        </div>
+        {meta}
       </div>
     ),
     overlay: (
-      <header className="absolute inset-x-0 top-0 z-30 flex items-center justify-between gap-6 px-5 py-5 text-[#f7f4ee] md:px-10">
-        {mark("font-display text-2xl tracking-[0.14em]", "h-9 max-w-[12rem] brightness-0 invert")}
-        <nav className="hidden flex-wrap items-center gap-x-6 gap-y-2 text-[0.68rem] uppercase tracking-[0.18em] md:flex">
-          {props.links.map((link, index) => (
-            <a key={`nav-overlay-${index}`} href={link.href}>{asText(link.label)}</a>
-          ))}
-        </nav>
-        {props.cta.label ? <ThemeLink href={props.cta.href}>{props.cta.label}</ThemeLink> : null}
+      <header className="absolute inset-x-0 top-0 z-30 grid gap-2 px-5 py-5 text-[#f7f4ee] md:px-10">
+        <div className="flex items-center justify-between gap-6">
+          {mark("font-display text-2xl tracking-[0.14em]", "h-9 max-w-[12rem] brightness-0 invert")}
+          <nav className="hidden flex-wrap items-center gap-x-6 gap-y-2 text-[0.68rem] uppercase tracking-[0.18em] md:flex">
+            {props.links.map((link, index) => (
+              <a key={`nav-overlay-${index}`} href={link.href}>{asText(link.label)}</a>
+            ))}
+          </nav>
+          {props.cta.label ? <ThemeLink href={props.cta.href}>{props.cta.label}</ThemeLink> : null}
+        </div>
+        <BusinessMeta className="text-[0.65rem] uppercase tracking-[0.14em] text-[#f7f4ee]/75" />
       </header>
     ),
   }[props.variant];
@@ -687,11 +702,14 @@ export function Pricing(props: PropsOf<"Pricing">) {
 }
 
 export function Faq(props: PropsOf<"Faq">) {
+  const items = normalizeFaqs(props.items);
+  // Sem perguntas válidas: não renderiza título nem seção vazia (compatível com páginas antigas).
+  if (items.length === 0) return null;
   return (
     <Shell animation={props.animation}>
       <Section anchor={props.anchor} visibility={props.visibility} layout={props.layout}>
         <h2 className="mb-6 font-display text-5xl">{props.title}</h2>
-        <FaqList variant={props.variant} items={props.items} />
+        <FaqList variant={props.variant} items={items} />
       </Section>
     </Shell>
   );
@@ -805,7 +823,8 @@ export function MapBlock(props: PropsOf<"Map">) {
     <div>
       <h2 className="font-display text-5xl">{props.title}</h2>
       <p className="mt-4 text-lg">{props.address}</p>
-      <p className="mt-2 text-sm">{props.note}</p>
+      {props.note ? <p className="mt-2 text-sm">{props.note}</p> : null}
+      <BusinessMeta className="mt-2 text-sm text-[var(--color-foreground)]/75" />
     </div>
   );
   /** Todas as variantes mostram o mapa: o endereço (texto) fica no copy; o iframe abaixo/ao lado. */
@@ -862,25 +881,33 @@ export function Footer(props: PropsOf<"Footer">) {
   const mark = (textClass: string, imgClass: string) => (
     <BrandLogo logo={props.logo} logoImage={props.logoImage} className={textClass} imgClassName={imgClass} />
   );
+  const meta = <BusinessMeta className="text-sm leading-6 text-[var(--color-foreground)]/75" />;
   const body = {
     columns: (
       <div className="grid gap-8 md:grid-cols-3">
         {mark("font-display text-3xl", "h-10 max-w-[14rem]")}
-        <p className="max-w-sm text-sm leading-6">{props.note}</p>
+        <div className="max-w-sm space-y-3">
+          {props.note ? <p className="text-sm leading-6">{props.note}</p> : null}
+          {meta}
+        </div>
         {links}
       </div>
     ),
     centered: (
       <div className="grid justify-items-center gap-4 text-center">
         {mark("font-display text-4xl", "h-12 max-w-[16rem]")}
-        <p className="max-w-md text-sm">{props.note}</p>
+        {props.note ? <p className="max-w-md text-sm">{props.note}</p> : null}
+        {meta}
         {links}
       </div>
     ),
     bar: (
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--color-border)] pt-6">
-        {props.logoImage ? mark("", "h-8 max-w-[12rem]") : <span>{asText(props.logo)}</span>}
-        {links}
+      <div className="grid gap-3 border-t border-[var(--color-border)] pt-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          {props.logoImage ? mark("", "h-8 max-w-[12rem]") : <span>{asText(props.logo)}</span>}
+          {links}
+        </div>
+        {meta}
       </div>
     ),
     editorial: (
@@ -890,7 +917,8 @@ export function Footer(props: PropsOf<"Footer">) {
         ) : (
           <p className="font-display text-[clamp(2.5rem,8cqw,5.5rem)] leading-none text-balance">{asText(props.logo)}</p>
         )}
-        <p className="mt-4 max-w-xl">{props.note}</p>
+        {props.note ? <p className="mt-4 max-w-xl">{props.note}</p> : null}
+        <div className="mt-4">{meta}</div>
       </div>
     ),
   }[props.variant];

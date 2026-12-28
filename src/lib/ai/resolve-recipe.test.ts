@@ -17,6 +17,8 @@ const base: Briefing = {
   slug: "casa-norte",
   address: "",
   whatsapp: "",
+  hours: "",
+  faqs: [],
   templateId: "navalha",
   headline: "",
   tagline: "",
@@ -80,6 +82,22 @@ describe("resolveRecipe", () => {
       },
     });
     expect(sequence).toContain("Catalog");
+  });
+
+  it("inclui Faq quando o briefing traz perguntas reais", () => {
+    const sequence = resolveRecipe({
+      briefing: {
+        ...base,
+        templateId: "blank",
+        faqs: [
+          { question: "Como agendar?", answer: "Pelo WhatsApp." },
+          { question: "Onde fica?", answer: "No endereço publicado." },
+          { question: "Qual o horário?", answer: "Seg–Sex 9h–18h." },
+        ],
+      },
+      template: getTemplateStyle("blank"),
+    });
+    expect(sequence).toContain("Faq");
   });
 });
 

@@ -2,9 +2,10 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
+import { isExternalHref, resolveActionHref } from "@/lib/action-href";
+import { businessMetaLines } from "@/puck/business-info";
 import { bgArtStyle } from "@/puck/bg-art";
 import { fontAssets } from "@/puck/fonts";
-import { isExternalHref, resolveActionHref } from "@/lib/action-href";
 import {
   catalogFacetOptions,
   catalogItemMatches,
@@ -140,6 +141,18 @@ export function EditorNote({ children }: { children: ReactNode }) {
   const page = usePage();
   if (!page.editing) return null;
   return <p className="mt-3 text-xs">{children}</p>;
+}
+
+/** Horário + canal oficial a partir da fonte única no root — vazio não renderiza nada. */
+export function BusinessMeta({ className }: { className?: string }) {
+  const page = usePage();
+  const lines = businessMetaLines(page.settings);
+  if (lines.length === 0) return null;
+  return (
+    <p className={cn(className)} data-business-meta="">
+      {lines.join(" · ")}
+    </p>
+  );
 }
 
 export function MapEmpty() {

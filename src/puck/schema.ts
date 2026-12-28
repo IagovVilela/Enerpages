@@ -398,6 +398,16 @@ export const blockSchema = z.discriminatedUnion("type", [
   }),
 ]);
 
+export const faqItemSchema = z.object({
+  question: z.string().max(200),
+  answer: z.string().max(800),
+});
+
+export const officialContactSchema = z.object({
+  label: z.string().default("WhatsApp"),
+  value: z.string().default(""),
+});
+
 export const rootPropsSchema = z.object({
   theme: themeSchema,
   seo: z.object({
@@ -412,6 +422,10 @@ export const rootPropsSchema = z.object({
     message: z.string(),
     floating: z.boolean(),
   }),
+  /** Horário de funcionamento — fonte única para topo, mapa e rodapé. */
+  hours: z.string().default(""),
+  /** Canal oficial de contato (ex.: WhatsApp). Fallback: whatsapp.phone. */
+  officialContact: officialContactSchema.default({ label: "WhatsApp", value: "" }),
   analytics: z.object({
     ga4: z.string(),
     metaPixel: z.string(),
@@ -443,6 +457,10 @@ export const briefingSchema = z.object({
   /** Campos extras do intake — diversificam propostas e preenchem Map/WhatsApp. */
   address: z.string().max(300).default(""),
   whatsapp: z.string().max(40).default(""),
+  /** Horário de funcionamento (fonte única no documento gerado). */
+  hours: z.string().max(200).default(""),
+  /** FAQ opcional (3–5). Vazio/omitido → bloco Faq não renderiza no site. */
+  faqs: z.array(faqItemSchema).max(5).default([]),
   personality: z.enum(PERSONALITIES).optional(),
   templateId: z.string().max(40).default(""),
   headline: z.string().max(160).default(""),

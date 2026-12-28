@@ -20,6 +20,8 @@ const briefing = {
   slug: "atelier-luna",
   address: "",
   whatsapp: "",
+  hours: "",
+  faqs: [] as Array<{ question: string; answer: string }>,
   templateId: "",
   headline: "",
   tagline: "",

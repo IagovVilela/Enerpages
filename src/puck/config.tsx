@@ -278,6 +278,15 @@ export const config = {
           floating: { type: "radio", label: "Botão flutuante", options: [{ label: "Ligado", value: true }, { label: "Desligado", value: false }] },
         },
       },
+      hours: { type: "text", label: "Horário de funcionamento" },
+      officialContact: {
+        type: "object",
+        label: "Canal oficial",
+        objectFields: {
+          label: { type: "text", label: "Rótulo (ex.: WhatsApp)" },
+          value: { type: "text", label: "Número ou handle" },
+        },
+      },
       analytics: {
         type: "object",
         label: "Analytics externo",
@@ -295,6 +304,8 @@ export const config = {
         favicon: incoming.favicon,
         locale: incoming.locale,
         whatsapp: incoming.whatsapp,
+        hours: incoming.hours ?? "",
+        officialContact: incoming.officialContact ?? { label: "WhatsApp", value: "" },
         analytics: incoming.analytics,
         archetype: incoming.archetype,
         slug: incoming.slug,

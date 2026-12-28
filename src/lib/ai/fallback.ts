@@ -13,6 +13,7 @@ import { resolveRecipe } from "@/lib/ai/resolve-recipe";
 import { getTemplateStyle, resolveProposalTemplate, type TemplateStyle } from "@/lib/ai/template-styles";
 import { mapsEmbedFromAddress } from "@/lib/map-embed";
 import { ensureThemeContrast } from "@/lib/theme-contrast";
+import { normalizeFaqs } from "@/puck/business-info";
 import {
   BG_ARTS,
   PERSONALITIES,
@@ -184,7 +185,12 @@ export function generateDeterministic(briefing: Briefing, direction = 0): PageDo
     ethical,
     segment: briefing.segment,
     process: pickFrom(bank.processRecipes, seed + dir),
-    faqs: pickFrom(bank.faqRecipes, seed + dir * 2),
+    // FAQ só com perguntas reais do briefing; vazio → bloco Faq fica oculto no render.
+    faqs: (() => {
+      const fromBriefing = normalizeFaqs(briefing.faqs);
+      if (fromBriefing.length > 0) return fromBriefing;
+      return [] as Array<{ question: string; answer: string }>;
+    })(),
     galleryTags: bank.galleryTags,
     catalogNotes: bank.catalogNotes,
     marqueeExtras: bank.marqueeExtras,
@@ -275,6 +281,11 @@ export function generateDeterministic(briefing: Briefing, direction = 0): PageDo
           phone: briefing.whatsapp?.trim() || "",
           message: `Olá, vim pelo site de ${name}.`,
           floating: withWhatsApp,
+        },
+        hours: briefing.hours?.trim() || "",
+        officialContact: {
+          label: "WhatsApp",
+          value: briefing.whatsapp?.trim() || "",
         },
         analytics: { ga4: "", metaPixel: "" },
         archetype: briefing.segment,
@@ -514,6 +525,7 @@ function makeBlock(type: BlockType, base: ReturnType<typeof chrome>, copy: Copy)
           title: "Onde estamos",
           address: copy.address || "Endereço a substituir",
           embedUrl: copy.address ? mapsEmbedFromAddress(copy.address) : "",
+          // Horário e canal oficial vêm do root (BusinessMeta); note só para texto extra.
           note: copy.address
             ? "Venha nos visitar ou fale conosco antes."
             : "Inclua o endereço real antes de publicar.",

@@ -265,6 +265,25 @@ export function BriefingForm({
               defaultValue={initial?.whatsapp ?? ""}
               disabled={locked}
             />
+            <input
+              className="border bg-white px-3 py-2 disabled:opacity-60 md:col-span-2"
+              name="hours"
+              placeholder="Horário (ex.: Seg–Sex 9h–18h)"
+              defaultValue={initial?.hours ?? ""}
+              disabled={locked}
+            />
+            <textarea
+              className="border bg-white px-3 py-2 disabled:opacity-60 md:col-span-2"
+              name="faqsText"
+              placeholder={"FAQ opcional (3–5), uma por linha:\nComo agendar? :: Pelo WhatsApp desta página."}
+              defaultValue={
+                initial?.faqs?.length
+                  ? initial.faqs.map((item) => `${item.question} :: ${item.answer}`).join("\n")
+                  : ""
+              }
+              disabled={locked}
+              rows={4}
+            />
           </div>
         </details>
 

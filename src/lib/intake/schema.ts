@@ -3,6 +3,7 @@ import { mapsEmbedFromAddress } from "@/lib/map-embed";
 import { ensureThemeContrast } from "@/lib/theme-contrast";
 import { SEGMENT_TRIOS } from "@/lib/ai/segment-roster";
 import { getTemplateStyle, isPageTemplateId } from "@/lib/ai/template-styles";
+import { normalizeFaqs, parseFaqsText } from "@/puck/business-info";
 import { PAGE_TEMPLATE_IDS, type PageTemplateId } from "@/puck/page-templates-ids";
 import {
   BG_ARTS,
@@ -11,6 +12,7 @@ import {
   PERSONALITIES,
   SEGMENTS,
   briefingSchema,
+  faqItemSchema,
   type Briefing,
   type PageDocument,
   type Theme,
@@ -88,6 +90,11 @@ export const intakeSchema = z.object({
   instagram: z.string().max(120).default(""),
   email: z.string().max(120).default(""),
   address: z.string().max(300).default(""),
+  /** Horário de funcionamento — gravado uma vez no root da página. */
+  hours: z.string().max(200).default(""),
+  /** FAQ opcional: array estruturado ou texto `Pergunta :: Resposta` (via faqsText). */
+  faqs: z.array(faqItemSchema).max(5).default([]),
+  faqsText: z.string().max(4000).default(""),
   // 3 Visual
   personality: z.enum(PERSONALITIES).default(INTAKE_FACTORY_LOOK.personality),
   primaryColor: z.string().max(40).default(INTAKE_FACTORY_LOOK.primaryColor),
@@ -132,6 +139,9 @@ export function emptyIntake(partial?: Partial<IntakePayload>): IntakePayload {
     instagram: partial?.instagram ?? "",
     email: partial?.email ?? "",
     address: partial?.address ?? "",
+    hours: partial?.hours ?? "",
+    faqs: partial?.faqs ?? [],
+    faqsText: partial?.faqsText ?? "",
     personality: partial?.personality ?? visual.personality,
     primaryColor: partial?.primaryColor ?? visual.primaryColor,
     backgroundColor: partial?.backgroundColor ?? visual.backgroundColor,
@@ -145,6 +155,12 @@ export function emptyIntake(partial?: Partial<IntakePayload>): IntakePayload {
     tagline: partial?.tagline ?? "",
     templateId,
   };
+}
+
+export function resolveIntakeFaqs(payload: Pick<IntakePayload, "faqs" | "faqsText">) {
+  const fromArray = normalizeFaqs(payload.faqs);
+  if (fromArray.length > 0) return fromArray;
+  return parseFaqsText(payload.faqsText);
 }
 
 export function intakeToBriefing(payload: IntakePayload, slug = ""): Briefing {
@@ -161,6 +177,8 @@ export function intakeToBriefing(payload: IntakePayload, slug = ""): Briefing {
     slug,
     address: payload.address,
     whatsapp: payload.whatsapp || payload.phone,
+    hours: payload.hours,
+    faqs: resolveIntakeFaqs(payload),
     personality: payload.personality,
     templateId: payload.templateId,
     headline: payload.headline,
@@ -202,8 +220,12 @@ export function applyIntakeToDocument(document: PageDocument, payload: IntakePay
 
   const whatsappPhone = payload.whatsapp || payload.phone || document.root.props.whatsapp.phone;
   const address = payload.address.trim();
+  const hours = payload.hours.trim() || document.root.props.hours || "";
+  const faqs = resolveIntakeFaqs(payload);
+  const officialValue =
+    whatsappPhone || document.root.props.officialContact?.value || document.root.props.whatsapp.phone || "";
 
-  const content = document.content.map((block) => {
+  let content = document.content.map((block) => {
     if (block.type === "Hero" && (payload.headline || payload.tagline)) {
       return {
         ...block,
@@ -228,8 +250,39 @@ export function applyIntakeToDocument(document: PageDocument, payload: IntakePay
         },
       };
     }
+    if (block.type === "Faq" && faqs.length > 0) {
+      return {
+        ...block,
+        props: {
+          ...block.props,
+          items: faqs,
+        },
+      };
+    }
     return block;
   });
+
+  // Se o briefing trouxe FAQ e a página ainda não tem o bloco, insere antes do Contato/Footer.
+  if (faqs.length > 0 && !content.some((block) => block.type === "Faq")) {
+    const faqBlock = {
+      type: "Faq" as const,
+      props: {
+        id: `Faq-intake-${Date.now().toString(36)}`,
+        anchor: "faq",
+        visibility: { desktop: true, tablet: true, mobile: true },
+        animation: { preset: "fade" as const, duration: 0.6, delay: 0, easing: "easeOut" as const, trigger: "view" as const },
+        locked: false,
+        layout: { paddingY: "md" as const, maxWidth: "lg" as const },
+        variant: "accordion" as const,
+        title: "Perguntas",
+        items: faqs,
+      },
+    };
+    const contactAt = content.findIndex((block) => block.type === "Contact");
+    const footerAt = content.findIndex((block) => block.type === "Footer");
+    const at = contactAt >= 0 ? contactAt : footerAt >= 0 ? footerAt : content.length;
+    content = [...content.slice(0, at), faqBlock, ...content.slice(at)];
+  }
 
   return {
     ...document,
@@ -238,6 +291,11 @@ export function applyIntakeToDocument(document: PageDocument, payload: IntakePay
       props: {
         ...document.root.props,
         theme,
+        hours,
+        officialContact: {
+          label: document.root.props.officialContact?.label || "WhatsApp",
+          value: officialValue,
+        },
         whatsapp: {
           ...document.root.props.whatsapp,
           phone: whatsappPhone,
